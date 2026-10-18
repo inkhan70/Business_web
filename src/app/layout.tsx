@@ -1,4 +1,3 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { cn } from "@/lib/utils";
@@ -13,8 +12,40 @@ import { FirebaseProvider } from '@/contexts/FirebaseContext';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 export const metadata: Metadata = {
-  title: 'business_web',
-  description: 'Find and connect with local businesses and distributors in your city.',
+  metadataBase: new URL('https://inkhan70.github.io/Business_web/'),
+  title: {
+    default: 'Business Web | Local Business Marketplace',
+    template: '%s | Business Web',
+  },
+  description:
+    'Find local businesses, trusted suppliers, and nearby service providers. Explore a local business marketplace for shopping, discovery, and community growth.',
+  keywords: [
+    'local business marketplace',
+    'business directory',
+    'find local businesses',
+    'supplier marketplace',
+    'small business website',
+    'shop local online',
+    'business web platform',
+    'local marketplace app',
+  ],
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'Business Web | Local Business Marketplace',
+    description:
+      'Discover local businesses, stores, and service providers in your city through an easy-to-use local marketplace experience.',
+    url: 'https://inkhan70.github.io/Business_web/',
+    siteName: 'Business Web',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Business Web | Local Business Marketplace',
+    description:
+      'Find trusted local businesses, products, and suppliers in one growing business marketplace.',
+  },
   manifest: '/manifest.json',
 };
 
