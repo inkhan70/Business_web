@@ -2,13 +2,13 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export function Wallpaper() {
   const pathname = usePathname();
   const [wallpaperUrl, setWallpaperUrl] = useState<string | null>(null);
 
-  const updateWallpaper = () => {
+  const updateWallpaper = useCallback(() => {
     try {
       const key = `wallpaper_${pathname}`;
       const storedUrl = localStorage.getItem(key);
@@ -17,7 +17,7 @@ export function Wallpaper() {
       console.error("Could not read from localStorage", error);
       setWallpaperUrl(null);
     }
-  };
+  }, [pathname]);
 
   useEffect(() => {
     updateWallpaper();
@@ -34,7 +34,7 @@ export function Wallpaper() {
     return () => {
       window.removeEventListener('storage', handleStorageChange);
     };
-  }, [pathname]);
+  }, [pathname, updateWallpaper]);
 
   if (!wallpaperUrl) {
     return null;

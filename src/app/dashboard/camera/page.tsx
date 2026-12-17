@@ -37,6 +37,8 @@ export default function CameraPage() {
         return;
     }
 
+    let cameraStream: MediaStream | null = null;
+
     const getCameraPermission = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         console.error("Media Devices API not available.");
@@ -50,7 +52,7 @@ export default function CameraPage() {
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ 
+        cameraStream = await navigator.mediaDevices.getUserMedia({
             video: {
                 width: { ideal: 1920 },
                 height: { ideal: 1080 }
@@ -59,7 +61,7 @@ export default function CameraPage() {
         setHasCameraPermission(true);
 
         if (videoRef.current) {
-          videoRef.current.srcObject = stream;
+          videoRef.current.srcObject = cameraStream;
         }
       } catch (error) {
         console.error('Error accessing camera:', error);
@@ -75,10 +77,7 @@ export default function CameraPage() {
     getCameraPermission();
     
     return () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
+        cameraStream?.getTracks().forEach(track => track.stop());
     };
   }, [toast, router, from, varietyIndex]);
 

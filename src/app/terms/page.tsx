@@ -24,7 +24,7 @@ export default function TermsOfServicePage() {
 
           <div className="space-y-8 text-muted-foreground leading-relaxed">
             <p>
-              Welcome to business_web! These Terms of Service ("Terms") govern your use of our platform, which connects producers, wholesalers, distributors, shopkeepers (collectively, "Businesses"), and customers ("Buyers"). By creating an account or using our services, you agree to these Terms.
+              Welcome to business_web! These Terms of Service (&quot;Terms&quot;) govern your use of our platform, which connects producers, wholesalers, distributors, shopkeepers (collectively, &quot;Businesses&quot;), and customers (&quot;Buyers&quot;). By creating an account or using our services, you agree to these Terms.
             </p>
 
             <Separator />
@@ -60,7 +60,7 @@ export default function TermsOfServicePage() {
               </p>
                <ul className="list-disc list-inside mt-4 space-y-2">
                 <li><strong>First Purchase Bonus:</strong> New Buyers who complete their first purchase will receive a one-time credit of $5.00 applied to their account balance. This credit can be used for any future purchase on the platform.</li>
-                <li><strong>Ghost Coin Program:</strong> Buyers earn "Ghost Coins" based on their purchasing activity. Currently, one (1) Ghost Coin is issued for every four (4) items purchased. This rate is subject to change.</li>
+                <li><strong>Ghost Coin Program:</strong> Buyers earn &quot;Ghost Coins&quot; based on their purchasing activity. Currently, one (1) Ghost Coin is issued for every four (4) items purchased. This rate is subject to change.</li>
                 <li><strong>Coin Conversion:</strong> Ghost Coins can be converted into your account balance at a rate of 1 Ghost Coin = $0.010 USD. This conversion rate is subject to change. The resulting balance can be used for purchases within the app.</li>
                 <li><strong>No Cash Value:</strong> Account balances and Ghost Coins have no cash value outside of the business_web platform and cannot be withdrawn or transferred.</li>
               </ul>
@@ -89,7 +89,7 @@ export default function TermsOfServicePage() {
              <section>
               <h2 className="text-2xl font-bold font-headline mb-4 text-foreground">6. Disclaimers and Limitation of Liability</h2>
               <p>
-                The platform is provided "as is" without warranties of any kind. business_web is not responsible for the quality, safety, or legality of products sold by Businesses. In no event shall business_web be liable for any indirect, incidental, special, consequential, or punitive damages.
+                The platform is provided &quot;as is&quot; without warranties of any kind. business_web is not responsible for the quality, safety, or legality of products sold by Businesses. In no event shall business_web be liable for any indirect, incidental, special, consequential, or punitive damages.
               </p>
             </section>
             

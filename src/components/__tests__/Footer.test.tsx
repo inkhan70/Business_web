@@ -1,6 +1,19 @@
 import { render, screen } from '@testing-library/react';
 import { Footer } from '../Footer';
 
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({
+    t: (key: string) =>
+      ({
+        'footer.tagline': 'Connect with local businesses',
+        'footer.about': 'About Us',
+        'footer.contact': 'Contact',
+        'footer.privacy': 'Privacy Policy',
+        'footer.terms': 'Terms of Service',
+      } as Record<string, string>)[key] ?? key,
+  }),
+}));
+
 describe('Footer', () => {
   it('renders the copyright notice', () => {
     render(<Footer />);

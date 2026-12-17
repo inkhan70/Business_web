@@ -106,11 +106,11 @@ export default function LanguagesPage() {
             <CardContent>
             <form onSubmit={handleAddLanguage} className="space-y-4">
                 <div className="space-y-2">
-                    <Label htmlFor="lang-code">Language Code (e.g., 'pt-BR')</Label>
+                    <Label htmlFor="lang-code">Language Code (e.g., &apos;pt-BR&apos;)</Label>
                     <Input id="lang-code" value={langCode} onChange={e => setLangCode(e.target.value)} placeholder="pt-BR" />
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="lang-name">Language Name (e.g., 'Português')</Label>
+                    <Label htmlFor="lang-name">Language Name (e.g., &apos;Português&apos;)</Label>
                     <Input id="lang-name" value={langName} onChange={e => setLangName(e.target.value)} placeholder="Português do Brasil" />
                 </div>
                  <div className="space-y-2">

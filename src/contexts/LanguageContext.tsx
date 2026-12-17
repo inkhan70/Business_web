@@ -89,8 +89,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                     }
                 } else {
                     // Dynamically import the language file
-                    const module = await import(`@/locales/${lang}.json`);
-                    newTranslation = module.default;
+                    const languageModule = await import(`@/locales/${lang}.json`);
+                    newTranslation = languageModule.default;
                 }
             }
 

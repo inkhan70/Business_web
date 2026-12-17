@@ -352,7 +352,7 @@ export default function SettingsPage() {
                      <div>
                         <Label>Business Slogan</Label>
                         {userProfile.slogan ? (
-                            <p className="text-lg italic text-muted-foreground mt-2">"{userProfile.slogan}"</p>
+                            <p className="text-lg italic text-muted-foreground mt-2">&quot;{userProfile.slogan}&quot;</p>
                         ) : (
                             <p className="text-sm text-muted-foreground mt-2">No slogan generated yet.</p>
                         )}

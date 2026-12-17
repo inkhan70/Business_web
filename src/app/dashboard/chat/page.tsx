@@ -198,7 +198,7 @@ function ChatPage() {
                         <MessageSquare className="h-16 w-16 mb-4" />
                         <h3 className="text-xl font-semibold">Welcome to your Chat</h3>
                         <p>Select a conversation from the left to start messaging.</p>
-                        <p className="text-sm mt-4">You can start a new chat by visiting a product page and clicking the "Chat" button.</p>
+                        <p className="text-sm mt-4">You can start a new chat by visiting a product page and clicking the &quot;Chat&quot; button.</p>
                     </div>
                 )}
             </Card>
