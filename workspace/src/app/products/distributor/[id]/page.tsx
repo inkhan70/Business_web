@@ -69,13 +69,14 @@ export default function DistributorInventoryPage({ params }: { params: { id: str
       const q = query(chatsRef, where('participants', 'array-contains', user.uid));
       const querySnapshot = await getDocs(q);
       
-      let existingChat = null;
-      querySnapshot.forEach(doc => {
-        const chat = doc.data();
+      let existingChat: { id: string } | null = null;
+      for (const chatDoc of querySnapshot.docs) {
+        const chat = chatDoc.data();
         if (chat.participants.includes(business.uid)) {
-          existingChat = { id: doc.id, ...chat };
+          existingChat = { id: chatDoc.id };
+          break;
         }
-      });
+      }
       
       if (existingChat) {
         router.push(`/dashboard/chat?chatId=${existingChat.id}`);

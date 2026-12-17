@@ -17,33 +17,20 @@ import { ShoppingCart, Trash2, Plus, Minus, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { ScrollArea } from "./ui/scroll-area";
 import { Separator } from "./ui/separator";
+import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
+import { Label } from "./ui/label";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ItemDelivery } from "./ItemDelivery";
 import type { Address } from "./ItemDelivery";
 import images from '@/app/lib/placeholder-images.json';
-import { useAuth, UserProfile } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { collection, addDoc, serverTimestamp, doc, updateDoc, arrayUnion, increment, getDoc, runTransaction } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
-import { v4 as uuidv4 } from 'uuid';
-
-interface CartItem {
-  productId: string;
-  productName: string;
-  varietyId: string;
-  varietyName: string;
-  price: number;
-  image: string;
-  quantity: number;
-  userId: string; // Business owner's UID
-}
 
 export function Cart() {
-  const { cart, cartCount, updateQuantity, removeFromCart, subtotal, clearCart } = useCart();
+  const { cart, cartCount, updateQuantity, removeFromCart, subtotal } = useCart();
   const { t } = useLanguage();
-  const { user, userProfile } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
-  const firestore = useFirestore();
 
   const [deliveryAddress, setDeliveryAddress] = useState<Address>({
     address: "",
@@ -51,9 +38,10 @@ export function Cart() {
     state: "",
   });
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [paymentProvider, setPaymentProvider] = useState<"stripe" | "safepay">("stripe");
 
   const handleConfirmOrder = async () => {
-    if (!user || !userProfile) {
+    if (!user) {
       toast({
         title: "Authentication Required",
         description: "Please sign in to place an order.",
@@ -80,84 +68,33 @@ export function Cart() {
 
     setIsPlacingOrder(true);
 
-    const businessId = cart[0].userId;
-    const businessDocRef = doc(firestore, "users", businessId);
-    const userDocRef = doc(firestore, "users", user.uid);
-
     try {
-      // Use a transaction to ensure all reads and writes are atomic.
-      await runTransaction(firestore, async (transaction) => {
-        const businessDoc = await transaction.get(businessDocRef);
-        const userDoc = await transaction.get(userDocRef);
-
-        if (!businessDoc.exists()) {
-          throw new Error("Business owner profile not found.");
-        }
-        if (!userDoc.exists()) {
-          throw new Error("Your user profile could not be found.");
-        }
-        
-        const businessProfile = businessDoc.data() as UserProfile;
-        const buyerProfile = userDoc.data() as UserProfile;
-        
-        const orderId = uuidv4();
-        const totalItemsInOrder = cart.reduce((sum, item) => sum + item.quantity, 0);
-
-        const newOrder = {
-          id: orderId,
-          buyerId: user.uid,
-          buyerName: buyerProfile.fullName || user.email,
-          businessId: businessId,
-          items: cart.map(item => ({
-            productId: item.productId,
-            productName: item.productName,
-            varietyId: item.varietyId,
-            varietyName: item.varietyName,
-            quantity: item.quantity,
-            price: item.price,
-            image: item.image,
+      const idToken = await user.getIdToken();
+      const response = await fetch(`/api/checkout/${paymentProvider}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          items: cart.map(({ productId, varietyId, quantity }) => ({
+            productId,
+            varietyId,
+            quantity,
           })),
-          deliveryAddress: `${deliveryAddress.address}, ${deliveryAddress.city}, ${deliveryAddress.state}`,
-          totalCost: subtotal + 5.00,
-          orderDate: serverTimestamp(),
-          status: "Pending",
-          pickupCode: Math.random().toString(36).substring(2, 10).toUpperCase() + Math.random().toString(36).substring(2, 8).toUpperCase(),
-        };
-
-        const ordersCollection = collection(firestore, 'orders');
-        transaction.set(doc(ordersCollection, orderId), newOrder);
-
-        const isFirstPurchase = !buyerProfile.purchaseHistory || buyerProfile.purchaseHistory.length === 0;
-        const currentTotalItems = buyerProfile.totalItemsPurchased || 0;
-        const newTotalItems = currentTotalItems + totalItemsInOrder;
-        const coinsEarned = Math.floor(newTotalItems / 4) - Math.floor(currentTotalItems / 4);
-        
-        const userProfileUpdates: any = {
-          purchaseHistory: arrayUnion(orderId),
-          totalItemsPurchased: increment(totalItemsInOrder),
-        };
-
-        if (isFirstPurchase) {
-          userProfileUpdates.balance = increment(5.00);
-        }
-        if (coinsEarned > 0) {
-          userProfileUpdates.ghostCoins = increment(coinsEarned);
-        }
-        
-        transaction.update(userDocRef, userProfileUpdates);
+          deliveryAddress,
+        }),
       });
-      
+      const result = await response.json();
+      if (!response.ok || typeof result.checkoutUrl !== "string") {
+        throw new Error(result.error || "Could not start checkout.");
+      }
+      window.location.assign(result.checkoutUrl);
+    } catch (error) {
+      console.error("Error starting checkout: ", error);
       toast({
-        title: "Order Placed!",
-        description: "Your order has been successfully placed. Check your dashboard for details."
-      });
-      clearCart();
-
-    } catch (error: any) {
-      console.error("Error placing order: ", error);
-      toast({
-        title: "Error Placing Order",
-        description: error.message || "Something went wrong. Please try again.",
+        title: "Checkout Failed",
+        description: error instanceof Error ? error.message : "Something went wrong. Please try again.",
         variant: "destructive"
       });
     } finally {
@@ -253,10 +190,36 @@ export function Cart() {
                   />
 
                   <p className="text-sm text-muted-foreground">Transportation Cost: <span className="font-bold text-foreground">$5.00</span></p>
+
+                  <div className="space-y-2">
+                    <Label>Payment method</Label>
+                    <RadioGroup
+                      value={paymentProvider}
+                      onValueChange={(value) => {
+                        if (value === "stripe" || value === "safepay") setPaymentProvider(value);
+                      }}
+                      className="grid grid-cols-2 gap-3"
+                    >
+                      <Label
+                        htmlFor="payment-stripe"
+                        className="flex cursor-pointer items-center gap-2 rounded-md border p-3"
+                      >
+                        <RadioGroupItem value="stripe" id="payment-stripe" />
+                        Stripe
+                      </Label>
+                      <Label
+                        htmlFor="payment-safepay"
+                        className="flex cursor-pointer items-center gap-2 rounded-md border p-3"
+                      >
+                        <RadioGroupItem value="safepay" id="payment-safepay" />
+                        Safepay
+                      </Label>
+                    </RadioGroup>
+                  </div>
                   
                   <Button size="lg" className="w-full bg-green-600 hover:bg-green-700" onClick={handleConfirmOrder} disabled={isPlacingOrder}>
                       {isPlacingOrder ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                      {isPlacingOrder ? "Placing Order..." : t('item_detail.confirm_order')}
+                      {isPlacingOrder ? "Starting Checkout..." : t('item_detail.confirm_order')}
                   </Button>
               </div>
             </div>

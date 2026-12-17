@@ -85,3 +85,27 @@ firebase deploy --only apphosting
 ```
 
 The Firebase CLI will build your Next.js application and deploy it to App Hosting. This process may take a few minutes. Once it's complete, you will see a "Hosting URL" in the terminal where your live application is available.
+
+## Sandbox payments
+
+Checkout uses Stripe-hosted Checkout and Safepay sandbox checkout. The server recalculates prices from Firestore; an order is created only after a signed provider webhook confirms the USD payment. Do not add provider secret keys to client code or `NEXT_PUBLIC_*` variables. A Stripe publishable key is not needed because the browser redirects to Stripe-hosted Checkout.
+
+Create these Firebase App Hosting secrets (the secret IDs match the runtime environment variable names):
+
+| Secret ID / `process.env` name | Value |
+| --- | --- |
+| `STRIPE_SECRET_KEY` | Stripe test-mode secret key (`sk_test_...`) |
+| `STRIPE_WEBHOOK_SECRET` | Stripe test webhook endpoint signing secret (`whsec_...`) |
+| `SAFEPAY_API_KEY` | Safepay sandbox API key |
+| `SAFEPAY_WEBHOOK_SECRET` | Signing secret configured for the Safepay webhook endpoint |
+
+`APP_BASE_URL` and `SAFEPAY_ENVIRONMENT=sandbox` are non-secret runtime values in `apphosting.yaml`. This backend uses Node 22, as required by the supported Firebase Admin SDK version. The App Hosting service account needs permission to read and write Firestore (for example, the Cloud Datastore User role); Firebase Admin verifies checkout ID tokens server-side. Secret values belong in Firebase App Hosting / Secret Manager, never in the repository. This Safepay one-time checkout sends `SAFEPAY_API_KEY` as the API's server-side `client` value; it does not use the separate `X-SFPY-MERCHANT-SECRET` authorization flow.
+
+Register these webhook endpoints on the hosted app:
+
+- Stripe test mode: `https://business-web--distributors-connect-vrglt.us-east4.hosted.app/api/webhooks/stripe`
+  - Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `checkout.session.expired`.
+- Safepay sandbox: `https://business-web--distributors-connect-vrglt.us-east4.hosted.app/api/webhooks/safepay`
+  - Enable payment webhooks and configure its signing secret. The handler validates `X-SFPY-SIGNATURE` against `SAFEPAY_WEBHOOK_SECRET`.
+
+The checkout session endpoints are `/api/checkout/stripe` and `/api/checkout/safepay`. Quick sandbox check: sign in, add a product, enter a delivery address, and pay with each provider's sandbox credentials; verify that no order appears before payment; confirm the success return and a single paid order after webhook delivery; resend the same webhook and confirm no duplicate order or reward changes; then verify invalid signatures are rejected and failed/cancelled checkout leaves no order.

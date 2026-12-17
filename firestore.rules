@@ -75,11 +75,14 @@ service cloud.firestore {
       // Only the buyer, the business owner, or an admin can read an order.
       allow read: if isSignedIn() && (isOwner(resource.data.buyerId) || isOwner(resource.data.businessId) || isAdmin());
 
-      // Buyers can create their own orders.
-      allow create: if isOwner(request.resource.data.buyerId);
-      
-      // The buyer or business owner can update the order (e.g., to change status).
-      allow update: if isSignedIn() && (isOwner(resource.data.buyerId) || isOwner(resource.data.businessId));
+      // Orders are created by the trusted payment webhook after confirmed payment.
+      allow create: if false;
+
+      // Buyers and businesses may change order status, but not payment details.
+      allow update: if isSignedIn() &&
+        (isOwner(resource.data.buyerId) || isOwner(resource.data.businessId)) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+        request.resource.data.status in ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
       
       // Only admins can delete orders.
       allow delete: if isAdmin();
